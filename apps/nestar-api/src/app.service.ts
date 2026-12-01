@@ -3,6 +3,6 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class AppService {
   getHello(): string {
-    return 'This is The Nestar Api.';
+    return 'Welcome to Nestar Rest API Server!';
   }
 }
