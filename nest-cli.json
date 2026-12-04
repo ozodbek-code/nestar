@@ -15,9 +15,11 @@
       "root": "apps/nestar-api",
       "entryFile": "main",
       "sourceRoot": "apps/nestar-api/src",
-      "compilerOptions": {
-        "tsConfigPath": "apps/nestar-api/tsconfig.app.json"
-      }
+     "compilerOptions": {
+  "deleteOutDir": true,
+  "builder": "tsc",
+  "tsConfigPath": "apps/nestar-api/tsconfig.app.json"
+}
     },
     "nestar-batch": {
       "type": "application",
