@@ -7,6 +7,7 @@ export enum Message {
     UPLOAD_FAILED = 'Upload failed',
     BAD_REQUEST = 'Bad request',
 
+    USED_MEMBER_NICK_OR_PASSWORD = "Already used member nick or phone number ",
     NO_MEMBER_NICK = 'No member nick found',
     BLOCKED_USER = 'You have been blocked by the user',
     WRONG_PASSWORD = 'Wrong password, please try again',
