@@ -8,7 +8,7 @@ import { tap } from 'rxjs/operators';
 export class LoggingInterceptor implements NestInterceptor {
   private readonly logger: Logger = new Logger();
 
-  public intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    public intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const recordTime = Date.now();
     const requestType = context.getType<GqlContextType>();
 
@@ -24,7 +24,7 @@ export class LoggingInterceptor implements NestInterceptor {
       return next.handle().pipe(
         tap((context) => {
           const responseTime = Date.now() - recordTime;
-          this.logger.log(`${this.stringify(context)} - ${responseTime}ms \n\n`, 'RESPONSE');
+          this.logger.warn(`${this.stringify(context)} - ${responseTime}ms \n\n`, 'RESPONSE');
         }),
       );
     }
