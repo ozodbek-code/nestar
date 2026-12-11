@@ -24,12 +24,12 @@ export class LoggingInterceptor implements NestInterceptor {
       return next.handle().pipe(
         tap((context) => {
           const responseTime = Date.now() - recordTime;
-          this.logger.warn(`${this.stringify(context)} - ${responseTime}ms \n\n`, 'RESPONSE');
+          this.logger.log(`${this.stringify(context)} - ${responseTime}ms \n\n`, 'RESPONSE');
         }),
       );
     }
     return next.handle();
-  }
+  } 
   private stringify(context: ExecutionContext): string {
     return JSON.stringify(context).slice(0, 75);
   }
