@@ -38,8 +38,9 @@ export class MemberResolver {
    public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
     console.log("Mutation: checkAuth");
     console.log('memberNick:', memberNick)
-    return 'Hi `${memberNick}`';
+    return `Hi ${memberNick}`;
    }
+
     @Roles(MemberType.USER, MemberType.AGENT)
     @UseGuards(RolesGuard)
    @Mutation(() => String)
@@ -64,6 +65,8 @@ export class MemberResolver {
     }
     
     // Authorization: ADMIN
+     @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
       @Mutation(() => String)
    public async updateMemberByAdmin(): Promise<string> {
     console.log("Mutation: updateMemberByAdmin");
