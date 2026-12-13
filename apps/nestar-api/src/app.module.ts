@@ -11,9 +11,9 @@ import { T } from './libs/types/common';
 
 @Module({
   imports: [
-    ConfigModule.forRoot(),
-    GraphQLModule.forRoot({
-      driver: ApolloDriver,
+    ConfigModule.forRoot(), // Environmental variable larni oqish uchun kerak
+    GraphQLModule.forRoot({ 
+      driver: ApolloDriver, // NestJS'da GraphQL'ni Apollo Server orqali ishga tushiradi. Apollo Server GraphQL so'rovlarini qabul qiladi va javob qaytaradi.
       playground: true,
       uploads: false,
       autoSchemaFile: true,
@@ -27,8 +27,8 @@ import { T } from './libs/types/common';
         return graphQLFormattedError;
       },
     }),
-    ComponentsModule,
-    DatabaseModule,
+    ComponentsModule, // HTTP connection
+    DatabaseModule, // TCP connection
   ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
