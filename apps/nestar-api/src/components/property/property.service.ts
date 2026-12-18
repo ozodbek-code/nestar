@@ -215,6 +215,14 @@ export class PropertyService {
         return result;
     }
 
+    public async removePropertyByAdmin(propertyId: ObjectId): Promise<Property> {
+        const search: T = { _id: propertyId, propertyStatus: PropertyStatus.DELETE };
+        const result = await this.propertyModel.findOneAndDelete(search).exec();
+        if (!result) throw new InternalServerErrorException(Message.REMOVED_FAILED);
+
+        return result;
+    }
+
     public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
         const {_id, targetKey, modifier} = input;
         const result = await this.propertyModel
