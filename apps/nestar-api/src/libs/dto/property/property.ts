@@ -78,5 +78,6 @@ export class Property {
 
     @Field(() => Date)
     updatedAt: Date;
+    memberData: import("../member/member").Member;
 
 }   
