@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose'
 import { Properties, Property } from '../../libs/dto/property/property';
 import { Direction, Message } from '../../libs/enums/common.enum';
-import { AgentPropertiesInquiry, PropertyInput, PropertyInquiry } from '../../libs/dto/property/property.input';
+import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertyInput, PropertyInquiry } from '../../libs/dto/property/property.input';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
 import { MemberService } from '../member/member.service';
@@ -63,7 +63,7 @@ export class PropertyService {
         const result = await this.propertyModel.findOneAndUpdate(search, input, { new: true }).exec();
         if (!result) throw new InternalServerErrorException(Message.UPDATED_FAILED);
 
-        // An active listing that is sold or deleted no longer counts toward the agent's properties
+
         if (input.soldAt || input.deletedAt) {
             await this.memberService.memberStatsEditor({ _id: memberId, targetKey: 'memberProperties', modifier: -1 });
         }
@@ -163,7 +163,57 @@ export class PropertyService {
         return result[0];
     }
 
-    
+    /** ADMIN */
+
+    public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {
+        const { propertyStatus, propertyLocationList } = input.search;
+        const match: T = {};
+        const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
+
+        if (propertyStatus) match.propertyStatus = propertyStatus;
+        if (propertyLocationList && propertyLocationList.length) match.propertyLocation = { $in: propertyLocationList };
+
+        const result = await this.propertyModel
+            .aggregate([
+                { $match: match },
+                { $sort: sort },
+                {
+                    $facet: {
+                        list: [
+                            { $skip: (input.page - 1) * input.limit },
+                            { $limit: input.limit },
+                            lookupMember,
+                            { $unwind: '$memberData' },
+                        ],
+                        metaCounter: [{ $count: 'total' }],
+                    },
+                },
+            ])
+            .exec();
+        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        return result[0];
+    }
+
+    public async updatePropertyByAdmin(input: PropertyUpdate): Promise<Property> {
+        const { propertyStatus } = input;
+        const search: T = {
+            _id: input._id,
+            propertyStatus: PropertyStatus.ACTIVE,
+        };
+
+        if (propertyStatus === PropertyStatus.SOLD) input.soldAt = new Date();
+        else if (propertyStatus === PropertyStatus.DELETE) input.deletedAt = new Date();
+
+        const result = await this.propertyModel.findOneAndUpdate(search, input, { new: true }).exec();
+        if (!result) throw new InternalServerErrorException(Message.UPDATED_FAILED);
+
+        if (input.soldAt || input.deletedAt) {
+            await this.memberService.memberStatsEditor({ _id: result.memberId, targetKey: 'memberProperties', modifier: -1 });
+        }
+
+        return result;
+    }
 
     public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
         const {_id, targetKey, modifier} = input;
