@@ -7,14 +7,14 @@ import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertyInput, PropertyIn
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
 import { MemberService } from '../member/member.service';
+import { ViewService } from '../view/view.service';
 import { StatisticModifier, T } from '../../libs/types/common';
 import { PropertyStatus } from '../../libs/enums/property.enum';
 import { ViewGroup } from '../../libs/enums/view.enum';
 
 @Injectable()
 export class PropertyService {
-    viewService: any;
-    constructor(@InjectModel('Property') private readonly propertyModel: Model<Property>, private memberService: MemberService) {}
+    constructor(@InjectModel('Property') private readonly propertyModel: Model<Property>, private memberService: MemberService, private viewService: ViewService) {}
 
     public async createProperty(input: PropertyInput): Promise<Property> {
          try {
