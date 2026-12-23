@@ -78,7 +78,7 @@ public async getMember(memberId: ObjectId | null, targetId: ObjectId): Promise<M
         },
     };
 
-    const targetMember = await this.memberModel.findOne(search).lean().exec();
+    const targetMember: Member | null = await this.memberModel.findOne(search).lean<Member>().exec();
     if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
     if (memberId) {
@@ -95,6 +95,11 @@ public async getMember(memberId: ObjectId | null, targetId: ObjectId): Promise<M
             await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec();
             targetMember.memberViews++;
         }
+        // meLiked
+        const likeInput = {memberId: memberId, likeRefId: targetId, likeGroup: LikeGroup.MEMBER };
+        targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
+
+        // meFollowed
     }
 
     return targetMember;
