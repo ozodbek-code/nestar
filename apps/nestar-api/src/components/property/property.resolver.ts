@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { PropertyService } from './property.service';
 import { Properties, Property } from '../../libs/dto/property/property';
-import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertyInput, PropertyInquiry } from '../../libs/dto/property/property.input';
+import { AgentPropertiesInquiry, AllPropertiesInquiry, OrdinaryInquiry, PropertyInput, PropertyInquiry } from '../../libs/dto/property/property.input';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
 import { UseGuards } from '@nestjs/common';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -64,6 +64,16 @@ export class PropertyResolver {
         return await this.propertyService.getProperties(memberId, input);
     }
 
+    @UseGuards(AuthGuard)
+    @Query((returns) => Properties)
+    public async getFavorites(
+        @Args('input') input: OrdinaryInquiry,
+        @AuthMember('_id') memberId: mongoose.ObjectId,
+    ): Promise<Properties> {
+        console.log('Query: getFavorites');
+        return await this.propertyService.getFavorites(memberId, input);
+    }
+
     @Roles(MemberType.AGENT)
     @UseGuards(RolesGuard)
     @Query((returns) => Properties)
@@ -74,7 +84,6 @@ export class PropertyResolver {
         console.log('Query: getAgentProperties');
         return await this.propertyService.getAgentProperties(memberId, input);
     }
-    
 
     @UseGuards(AuthGuard)
     @Mutation(() => Property)
