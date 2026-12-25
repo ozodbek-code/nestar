@@ -6,7 +6,7 @@ import { FollowInquiry } from '../../libs/dto/follow/follow.input';
 import { T } from '../../libs/types/common';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { MemberService } from '../member/member.service';
-import {lookupAuthMemberFollowed,lookupAuthMemberLiked,lookupFollowerData,lookupFollowingData,shapeIntoMongoObjectId,} from '../../libs/config';
+import {lookupAuthMemberLiked,lookupFollowerData,lookupFollowingData,shapeIntoMongoObjectId,} from '../../libs/config';
 
 @Injectable()
 export class FollowService {
@@ -55,7 +55,7 @@ export class FollowService {
 	}
 
 	/** Members that `search.followerId` follows */
-	public async getMemberFollowings(memberId: ObjectId | null, input: FollowInquiry): Promise<Followings> {
+	public async getMemberFollowings(memberId: ObjectId, input: FollowInquiry): Promise<Followings> {
 		const { page, limit, search } = input;
 		if (!search?.followerId) throw new InternalServerErrorException(Message.BAD_REQUEST);
 
@@ -71,6 +71,7 @@ export class FollowService {
 						list: [
 							{ $skip: (page - 1) * limit },
 							{ $limit: limit },
+							lookupAuthMemberLiked(memberId, "$followingId"),
 							lookupFollowingData,
 							{ $unwind: '$followingData' },
 						],
@@ -85,7 +86,7 @@ export class FollowService {
 	}
 
 	/** Members that follow `search.followingId` */
-	public async getMemberFollowers(memberId: ObjectId | null, input: FollowInquiry): Promise<Followers> {
+	public async getMemberFollowers(memberId: ObjectId, input: FollowInquiry): Promise<Followers> {
 		const { page, limit, search } = input;
 		if (!search?.followingId) throw new InternalServerErrorException(Message.BAD_REQUEST);
 
@@ -101,6 +102,7 @@ export class FollowService {
 						list: [
 							{ $skip: (page - 1) * limit },
 							{ $limit: limit },
+							lookupAuthMemberLiked(memberId, "$followerId"),
 							lookupFollowerData,
 							{ $unwind: '$followerData' },
 						],

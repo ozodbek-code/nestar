@@ -74,37 +74,7 @@ export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id')
 	};
 };
 
-export const lookupAuthMemberFollowed = (input: { followerId: any; followingId: string }) => {
-	const { followerId, followingId } = input;
-	return {
-		$lookup: {
-			from: 'follows',
-			let: {
-				localFollowerId: followerId ? shapeIntoMongoObjectId(followerId) : null,
-				localFollowingId: followingId,
-				localMyFavorite: true,
-			},
-			pipeline: [
-				{
-					$match: {
-						$expr: {
-							$and: [{ $eq: ['$followerId', '$$localFollowerId'] }, { $eq: ['$followingId', '$$localFollowingId'] }],
-						},
-					},
-				},
-				{
-					$project: {
-						_id: 0,
-						followerId: 1,
-						followingId: 1,
-						myFollowing: '$$localMyFavorite',
-					},
-				},
-			],
-			as: 'meFollowed',
-		},
-	};
-};
+
 
 export const lookupFollowingData = {
 	$lookup: {
