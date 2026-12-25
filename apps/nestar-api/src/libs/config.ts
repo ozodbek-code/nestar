@@ -1,4 +1,5 @@
 import { ObjectId } from "bson";
+import { T } from "./types/common";
 
 export const availableAgentSorts = ["createdAt", "updatedAt", "memberLikes", "memberViews", "memberRank"]
 export const availableMemberSorts = ["createdAt", "updatedAt", "memberLikes", "memberViews"]
@@ -31,6 +32,8 @@ export const shapeIntoMongoObjectId = (target: any) => {
    return typeof target === "string" ? new ObjectId(target) : target;
 };
 
+
+
 export const lookupMember = {
 	$lookup: {
 		from: 'members',
@@ -40,13 +43,13 @@ export const lookupMember = {
 	},
 };
 
-export const lookupAuthMemberLiked = (memberId: any, targetRefId: string = '$_id') => {
+export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id') => {
 	return {
 		$lookup: {
 			from: 'likes',
 			let: {
 				localLikeRefId: targetRefId,
-				localMemberId: memberId ? shapeIntoMongoObjectId(memberId) : null,
+				localMemberId: memberId,
 				localMyFavorite: true,
 			},
 			pipeline: [
